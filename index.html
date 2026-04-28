@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #f5e6c8;
+    --parchment-dark: #e8d5a3;
+    --ink: #2c1a0e;
+    --ink-faded: #5c3d1e;
+    --wax: #8b1a1a;
+    --wax-shine: #c0392b;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --shadow: rgba(44, 26, 14, 0.4);
+  }
+
+  body {
+    background: #1a0e05;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(139, 90, 43, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(139, 26, 26, 0.1) 0%, transparent 40%),
+      repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255,255,255,0.01) 50px, rgba(255,255,255,0.01) 51px),
+      repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(255,255,255,0.01) 50px, rgba(255,255,255,0.01) 51px);
+  }
+
+  /* Floating particles */
+  .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ENVELOPE SCENE */
+  #envelope-scene {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  #envelope-scene:hover { transform: scale(1.03); }
+
+  .prompt-text {
+    font-family: 'IM Fell English SC', serif;
+    color: var(--gold);
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fade-in 2s ease 1s forwards;
+    text-shadow: 0 0 20px rgba(201, 168, 76, 0.5);
+  }
+  @keyframes fade-in { to { opacity: 1; } }
+
+  .envelope-wrap {
+    position: relative;
+    width: min(360px, 90vw);
+    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.8));
+    animation: envelope-float 4s ease-in-out infinite;
+  }
+  @keyframes envelope-float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  /* SVG envelope */
+  .envelope-svg { width: 100%; display: block; }
+
+  /* Wax seal */
+  .seal-group { cursor: pointer; }
+  .seal-pulse { animation: seal-pulse 2s ease-in-out infinite; transform-origin: 180px 205px; }
+  @keyframes seal-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .tap-hint {
+    font-family: 'IM Fell English SC', serif;
+    color: var(--gold-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    opacity: 0;
+    animation: fade-in 2s ease 2.5s forwards, pulse-hint 3s ease 2.5s infinite;
+    text-align: center;
+  }
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* LETTER PAGE */
+  #letter-page {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow-y: auto;
+    background: #1a0e05;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 80px;
+  }
+  #letter-page.visible { display: flex; }
+
+  .letter-container {
+    position: relative;
+    width: min(720px, 100%);
+    animation: unfurl 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transform-origin: top center;
+  }
+  @keyframes unfurl {
+    0% { transform: scaleY(0) translateY(-40px); opacity: 0; }
+    60% { transform: scaleY(1.04) translateY(0); opacity: 1; }
+    100% { transform: scaleY(1) translateY(0); opacity: 1; }
+  }
+
+  .paper {
+    background: var(--parchment);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(transparent, transparent 31px, rgba(139,109,56,0.12) 31px, rgba(139,109,56,0.12) 32px);
+    border-radius: 3px 3px 6px 6px;
+    padding: clamp(32px, 8vw, 72px) clamp(24px, 7vw, 64px) clamp(40px, 8vw, 80px);
+    box-shadow:
+      0 0 0 1px rgba(139,109,56,0.3),
+      0 4px 8px rgba(0,0,0,0.3),
+      0 20px 60px rgba(0,0,0,0.6),
+      inset 0 0 80px rgba(139,109,56,0.15),
+      inset 0 0 160px rgba(139,90,43,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Aged edges */
+  .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(101,67,33,0.25) 0%, transparent 40%),
+      radial-gradient(ellipse at 100% 0%, rgba(101,67,33,0.2) 0%, transparent 35%),
+      radial-gradient(ellipse at 0% 100%, rgba(101,67,33,0.2) 0%, transparent 35%),
+      radial-gradient(ellipse at 100% 100%, rgba(101,67,33,0.25) 0%, transparent 40%),
+      radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(101,67,33,0.08) 100%);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* Fold lines */
+  .paper::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 33.33%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(139,109,56,0.2), rgba(139,109,56,0.35), rgba(139,109,56,0.2), transparent);
+  }
+  .fold-line-2 {
+    position: absolute;
+    left: 0; right: 0;
+    top: 66.66%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(139,109,56,0.2), rgba(139,109,56,0.35), rgba(139,109,56,0.2), transparent);
+    pointer-events: none;
+  }
+
+  /* Decorative corners */
+  .corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top: 12px; left: 12px; }
+  .corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+  .corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+  .corner-br { bottom: 12px; right: 12px; transform: scale(-1); }
+
+  /* Warning badge */
+  .warning-badge {
+    text-align: center;
+    margin-bottom: 28px;
+    font-family: 'IM Fell English SC', serif;
+    font-size: 0.72rem;
+    color: var(--wax);
+    letter-spacing: 0.12em;
+    border: 1px solid rgba(139,26,26,0.3);
+    padding: 8px 16px;
+    display: inline-block;
+    width: 100%;
+    background: rgba(139,26,26,0.05);
+  }
+
+  /* Typography */
+  .letter-salutation {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: var(--ink);
+    text-align: center;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .letter-body {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    color: var(--ink-faded);
+    line-height: 2;
+    text-align: justify;
+    position: relative;
+  }
+
+  .letter-body p {
+    margin-bottom: 1.4em;
+    text-indent: 2em;
+    opacity: 0;
+    animation: line-appear 0.6s ease forwards;
+  }
+  .letter-body p:nth-child(1) { animation-delay: 0.4s; }
+  .letter-body p:nth-child(2) { animation-delay: 0.7s; }
+  .letter-body p:nth-child(3) { animation-delay: 1.0s; }
+  .letter-body p:nth-child(4) { animation-delay: 1.3s; }
+  .letter-body p:nth-child(5) { animation-delay: 1.6s; }
+  .letter-body p:nth-child(6) { animation-delay: 1.9s; }
+
+  @keyframes line-appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .letter-body em { color: var(--ink); font-style: italic; }
+  .letter-body strong { color: var(--wax); font-style: italic; font-weight: normal; }
+
+  .drop-cap::first-letter {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 3.8em;
+    float: left;
+    line-height: 0.75;
+    margin: 4px 10px -4px 0;
+    color: var(--ink);
+    text-shadow: 2px 2px 0 rgba(44,26,14,0.15);
+  }
+
+  .letter-closing {
+    margin-top: 40px;
+    text-align: right;
+    opacity: 0;
+    animation: line-appear 0.8s ease 2.2s forwards;
+  }
+  .letter-closing-line {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 0.9rem;
+    color: var(--ink-faded);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .letter-signature {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: var(--ink);
+    margin-top: 8px;
+  }
+
+  .heart-divider {
+    text-align: center;
+    color: var(--wax);
+    font-size: 1.1rem;
+    margin: 28px 0;
+    letter-spacing: 1.2em;
+    opacity: 0;
+    animation: line-appear 0.8s ease 1.1s forwards;
+  }
+
+  /* Wax seal on letter */
+  .letter-seal {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: line-appear 0.8s ease 2.5s forwards;
+  }
+  .letter-seal svg { filter: drop-shadow(0 6px 16px rgba(139,26,26,0.5)); }
+
+  /* Back button */
+  .back-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 200;
+    background: rgba(26,14,5,0.85);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'IM Fell English SC', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    padding: 8px 16px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    animation: fade-in 1s ease 1.5s forwards;
+    transition: background 0.2s, color 0.2s;
+  }
+  .back-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* Candlelight flicker overlay */
+  .candle-flicker {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,160,50,0.07) 0%, transparent 65%);
+    animation: flicker 4s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 0.7; }
+    25% { opacity: 1; }
+    50% { opacity: 0.8; }
+    75% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+<div class="candle-flicker"></div>
+
+<!-- ENVELOPE SCENE -->
+<div id="envelope-scene" onclick="openLetter()" role="button" aria-label="Open the letter">
+  <div class="prompt-text">A letter awaits you</div>
+
+  <div class="envelope-wrap">
+    <svg class="envelope-svg" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e8d5a3"/>
+          <stop offset="100%" stop-color="#c9a55a"/>
+        </linearGradient>
+        <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4b97a"/>
+          <stop offset="100%" stop-color="#b8934a"/>
+        </linearGradient>
+        <linearGradient id="waxGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c0392b"/>
+          <stop offset="50%" stop-color="#8b1a1a"/>
+          <stop offset="100%" stop-color="#6b0f0f"/>
+        </linearGradient>
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="rgba(0,0,0,0.5)"/>
+        </filter>
+        <filter id="waxGlow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Envelope body -->
+      <rect x="10" y="80" width="340" height="170" rx="4" fill="url(#envBody)" filter="url(#shadow)"/>
+
+      <!-- Envelope side triangles (bottom flaps) -->
+      <polygon points="10,80 180,175 10,250" fill="#c9a55a" opacity="0.7"/>
+      <polygon points="350,80 180,175 350,250" fill="#b8934a" opacity="0.7"/>
+      <polygon points="10,250 180,175 350,250" fill="#d4b97a"/>
+
+      <!-- Envelope top flap (closed) -->
+      <polygon points="10,80 180,170 350,80" fill="url(#envFlap)" stroke="#b8934a" stroke-width="0.5"/>
+
+      <!-- Decorative border on flap -->
+      <polygon points="22,85 180,162 338,85" fill="none" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
+
+      <!-- Subtle lines on envelope body -->
+      <line x1="10" y1="80" x2="350" y2="80" stroke="#b8934a" stroke-width="0.5"/>
+
+      <!-- Wax seal group -->
+      <g class="seal-group seal-pulse" filter="url(#waxGlow)">
+        <!-- Seal drips -->
+        <ellipse cx="180" cy="220" rx="38" ry="8" fill="#6b0f0f" opacity="0.4"/>
+        <!-- Main seal circle -->
+        <circle cx="180" cy="205" r="34" fill="url(#waxGrad)"/>
+        <circle cx="180" cy="205" r="30" fill="none" stroke="#c0392b" stroke-width="1" opacity="0.5"/>
+        <!-- Inner design -->
+        <text x="180" y="213" text-anchor="middle" font-family="serif" font-size="22" fill="#f0c0b0" opacity="0.9">❤</text>
+        <!-- Seal ring detail -->
+        <circle cx="180" cy="205" r="27" fill="none" stroke="#8b1a1a" stroke-width="0.5" stroke-dasharray="3,3"/>
+      </g>
+
+      <!-- Decorative golden corners on envelope -->
+      <g fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.6">
+        <path d="M18,88 L18,96 M18,88 L28,88"/>
+        <path d="M342,88 L342,96 M342,88 L332,88"/>
+        <path d="M18,242 L18,234 M18,242 L28,242"/>
+        <path d="M342,242 L342,234 M342,242 L332,242"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="tap-hint">✦ Touch the seal to open ✦</div>
+</div>
+
+<!-- LETTER PAGE -->
+<div id="letter-page">
+  <button class="back-btn" onclick="closeLetter()">← Close</button>
+
+  <div class="letter-container">
+    <div class="paper">
+      <div class="fold-line-2"></div>
+
+      <!-- Decorative corners -->
+      <div class="corner corner-tl">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5,55 L5,5 L55,5" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+          <path d="M12,48 L12,12 L48,12" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.4"/>
+          <path d="M18,5 Q18,18 5,18" stroke="#c9a84c" stroke-width="0.7" opacity="0.4" fill="none"/>
+        </svg>
+      </div>
+      <div class="corner corner-tr">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5,55 L5,5 L55,5" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+          <path d="M12,48 L12,12 L48,12" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.4"/>
+          <path d="M18,5 Q18,18 5,18" stroke="#c9a84c" stroke-width="0.7" opacity="0.4" fill="none"/>
+        </svg>
+      </div>
+      <div class="corner corner-bl">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5,55 L5,5 L55,5" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+          <path d="M12,48 L12,12 L48,12" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.4"/>
+          <path d="M18,5 Q18,18 5,18" stroke="#c9a84c" stroke-width="0.7" opacity="0.4" fill="none"/>
+        </svg>
+      </div>
+      <div class="corner corner-br">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5,55 L5,5 L55,5" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+          <path d="M12,48 L12,12 L48,12" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.4"/>
+          <path d="M18,5 Q18,18 5,18" stroke="#c9a84c" stroke-width="0.7" opacity="0.4" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- Warning -->
+      <div class="warning-badge">⚠ Read only when you have free time and are in a good mood ⚠</div>
+
+      <!-- Salutation -->
+      <div class="letter-salutation">
+        Dearest Sweetheart,
+      </div>
+
+      <div class="heart-divider">✦ ❤ ✦</div>
+
+      <!-- Body -->
+      <div class="letter-body">
+        <p class="drop-cap">First of all, <em>thank you so much</em> for taking so much effort, sweetheart. You truly made my day. This was a dream day that I have been dreaming about for years — and you made it come true with your beautiful step toward it. <strong>Thank you.</strong></p>
+
+        <p>You know what? Today I really enjoyed being with you. All our talks and laughter made my heart feel so light, so loved, and so blessed. Thank you for being in my life, and for carrying me through all my sad and tough days. You have always been there with me, and I am so grateful for that.</p>
+
+        <p>I really loved the games we played together — <em>especially the car dash game.</em> Thank you for making moments so special, sweetheart.</p>
+
+        <p>And you know... after you left and I entered my room, everything reminded me of you. It reminded me of this morning when you came. When I went to wash my face and took my towel, it reminded me of you. When I looked at myself in the mirror, I thought of you. When I sat on my bed and simply looked outside the window <em>you opened today</em>, it reminded me of you again.</p>
+
+        <p>Now, wherever I turn, your memories are there. Even the bell you gave me reminds me of you every time the wind blows. Its sound brings back all the beautiful memories of you. Now wherever I turn, your memory is there — and <strong>I miss you so much.</strong></p>
+
+        <p>But still... <em>Thank you.</em> I am sure if you hadn't taken this step, this beautiful day wouldn't have happened. I am feeling so happy and so full of love because of you. Thank you for everything, sweetheart.</p>
+      </div>
+
+      <!-- Closing -->
+      <div class="letter-closing">
+        <div class="letter-closing-line">With all my heart,</div>
+        <div class="letter-signature">I miss you already &amp; I love you ❤️</div>
+      </div>
+
+      <!-- Letter wax seal -->
+      <div class="letter-seal">
+        <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ls" cx="40%" cy="35%">
+              <stop offset="0%" stop-color="#c0392b"/>
+              <stop offset="60%" stop-color="#8b1a1a"/>
+              <stop offset="100%" stop-color="#5a0f0f"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#ls)"/>
+          <circle cx="32" cy="32" r="25" fill="none" stroke="#c0392b" stroke-width="1" opacity="0.4"/>
+          <text x="32" y="40" text-anchor="middle" font-family="serif" font-size="20" fill="#f5c0b0" opacity="0.95">❤</text>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Generate floating particles
+const container = document.getElementById('particles');
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+  p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.opacity = Math.random() * 0.5;
+  // Some gold, some reddish
+  p.style.background = Math.random() > 0.5 ? '#c9a84c' : '#c0392b';
+  container.appendChild(p);
+}
+
+function openLetter() {
+  document.getElementById('envelope-scene').style.display = 'none';
+  const page = document.getElementById('letter-page');
+  page.classList.add('visible');
+  page.scrollTop = 0;
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+
+function closeLetter() {
+  document.getElementById('letter-page').classList.remove('visible');
+  document.getElementById('envelope-scene').style.display = 'flex';
+}
+</script>
+</body>
+</html>
